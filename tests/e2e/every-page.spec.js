@@ -14,6 +14,9 @@ for (const path of PAGES) {
       await setTheme(page, theme);
 
       for (const width of VIEWPORTS) {
+        // Resizing a loaded page makes it download larger images, and navigating away cuts those downloads
+        // off, which Firefox reports as corrupt images. Each width therefore starts from a blank page.
+        await page.goto('about:blank');
         await page.setViewportSize({ width, height: 900 });
         const response = await page.goto(path, { waitUntil: 'load' });
         expect(response.status(), `${path} at ${width}px`).toBe(200);
