@@ -11,6 +11,14 @@ test('no em dash and no emoji in any page', () => {
   }
 });
 
+test('no page has an inline script, so a retired address redirects once, by its meta refresh', () => {
+  for (const html of allHtmlFiles()) {
+    // A data block such as JSON-LD is not run, so the policy does not apply to it.
+    const runnable = tags(read(html), 'script').filter((t) => attr(t, 'type') !== 'application/ld+json');
+    for (const script of runnable) assert.notEqual(attr(script, 'src'), null, `${html}: ${script}`);
+  }
+});
+
 test('every img has width, height and alt', () => {
   for (const html of allHtmlFiles()) {
     for (const img of tags(read(html), 'img')) {

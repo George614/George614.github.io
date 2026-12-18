@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+{%- comment -%}
+  A retired address, written by jekyll-redirect-from in place of its default template. The default also sets
+  location from an inline script, which the site's Content Security Policy forbids and which races the meta
+  refresh: two navigations to the same address, one of which WebKit cancels. The meta refresh alone redirects.
+{%- endcomment %}
+<html lang="en-US">
+  <meta charset="utf-8">
+  <title>Redirecting&hellip;</title>
+  <link rel="canonical" href="{{ page.redirect.to }}">
+  <meta http-equiv="refresh" content="0; url={{ page.redirect.to }}">
+  <meta name="robots" content="noindex">
+  <h1>Redirecting&hellip;</h1>
+  <a href="{{ page.redirect.to }}">Click here if you are not redirected.</a>
+</html>
