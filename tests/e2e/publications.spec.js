@@ -4,10 +4,9 @@ import { expectNoAxeViolations, expectNoOverflow } from './helpers.js';
 test('three groups in CV order', async ({ page }) => {
   await page.goto('/publications/');
   await expect(page.locator('main h2')).toHaveText(['Published', 'Technical reports', 'Under review']);
-  await expect(page.locator('#published li.pub')).toHaveCount(10);
+  await expect(page.locator('#published li.pub')).toHaveCount(11);
   await expect(page.locator('#technical-reports li.pub')).toHaveCount(1);
-  await expect(page.locator('#under-review li')).toHaveText([
-    /Denoising Blocks, Not Tokens.*ICLR 2027/s, /When Are Errors Evidence\?.*ACL ARR October 2026/s]);
+  await expect(page.locator('#under-review li')).toHaveText([/When Are Errors Evidence\?.*ACL ARR October 2026/s]);
   await expect(page.locator('#under-review a')).toHaveCount(0);
 });
 
@@ -15,7 +14,7 @@ test('the owner is bold once in every entry', async ({ page }) => {
   await page.goto('/publications/');
   const strongs = await page.locator('li.pub').evaluateAll((items) =>
     items.map((li) => [...li.querySelectorAll('strong')].map((s) => s.textContent)));
-  expect(strongs).toHaveLength(11);
+  expect(strongs).toHaveLength(12);
   for (const s of strongs) {
     expect(s).toHaveLength(1);
     expect(s[0]).toContain('Yang');
@@ -35,12 +34,26 @@ test('preprints are folded into their published versions', async ({ page }) => {
   await expect(pml.getByRole('link', { name: 'arXiv' })).toHaveAttribute('href', 'https://arxiv.org/abs/2211.10419');
 });
 
-test('every published entry links to its paper', async ({ page }) => {
+test('every published entry links to its paper, by DOI or, for ICLR, which has no DOIs, on OpenReview', async ({ page }) => {
   await page.goto('/publications/');
   const papers = page.locator('#published li.pub').getByRole('link', { name: 'Paper', exact: true });
-  await expect(papers).toHaveCount(10);
+  await expect(papers).toHaveCount(11);
   for (const href of await papers.evaluateAll((els) => els.map((e) => e.getAttribute('href'))))
-    expect(href).toMatch(/^https:\/\/doi\.org\/10\./);
+    expect(href).toMatch(/^https:\/\/(doi\.org\/10\.|openreview\.net\/forum\?id=)/);
+});
+
+test('the ICLR 2027 paper is listed first under 2027, with its OpenReview, arXiv and project page links', async ({ page }) => {
+  await page.goto('/publications/');
+  await expect(page.locator('#published h3').first()).toHaveText('2027');
+  const paper = page.locator('#published li.pub').first();
+  await expect(paper.locator('.pub-title')).toHaveText(
+    'Denoising Blocks, Not Tokens: Efficient Compressed Continuous Diffusion with Branching Token Realization');
+  await expect(paper.locator('.pub-authors')).toHaveText(
+    'Xinsong Feng, Peng Du, Zhizhuo Yang, Daniel M. Bikel, Jiayun Wang and Haipeng Chen');
+  await expect(paper.locator('.pub-venue')).toHaveText('International Conference on Learning Representations (ICLR)');
+  await expect(paper.getByRole('link', { name: 'Paper', exact: true })).toHaveAttribute('href', 'https://openreview.net/forum?id=2iHOurDnM0');
+  await expect(paper.getByRole('link', { name: 'arXiv' })).toHaveAttribute('href', 'https://arxiv.org/abs/2610.09311');
+  await expect(paper.getByRole('link', { name: 'Project page' })).toHaveAttribute('href', '/research/branching-latent-diffusion/');
 });
 
 test('years run newest first in a gutter', async ({ page }) => {

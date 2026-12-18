@@ -17,6 +17,25 @@ test('project page with a figure', async ({ page }) => {
   await expect(page.locator('.project-pager a').first()).toHaveAttribute('href', '/research/');
 });
 
+test('the ICLR 2027 paper has a page with its overview figure, links, results and my role', async ({ page }) => {
+  await page.goto('/research/branching-latent-diffusion/');
+  const trail = page.locator('nav[aria-label="Breadcrumb"]');
+  await expect(trail.getByRole('link', { name: 'Diffusion language models' })).toHaveAttribute('href', '/research/?topic=diffusion');
+  await expect(page.locator('h1')).toHaveText('Branching Latent Diffusion: denoising blocks, not tokens');
+  await expect(page.locator('.byline')).toHaveText(
+    'Xinsong Feng, Peng Du, Zhizhuo Yang, Daniel M. Bikel, Jiayun Wang and Haipeng Chen. ICLR 2027');
+  await expect(page.locator('.project-links a')).toHaveText(['Paper', 'arXiv']);
+  await expect(page.locator('.project-links a').nth(0)).toHaveAttribute('href', 'https://openreview.net/forum?id=2iHOurDnM0');
+  await expect(page.locator('.project-links a').nth(1)).toHaveAttribute('href', 'https://arxiv.org/abs/2610.09311');
+  await expect(page.locator('figure img')).toHaveAttribute('alt', /fusion encoder.*groups.*branch decoders/s);
+  await expect(page.locator('figure figcaption')).toContainText('Figure 1 from Feng et al.');
+  const results = page.locator('.prose ul li');
+  await expect(results).toHaveText([/88×/, /9\.4 sequences per second/, /2\.67 seconds.*12\.57 seconds.*2\.25 seconds/, /26\.6.*26\.5/]);
+  await expect(page.locator('.facts dt')).toHaveText(['Method', 'Compression', 'My role']);
+  await expect(page.locator('main')).toContainText('internship with the Writer AI Research team');
+  await expect(page.locator('.project-pager a[rel="next"]')).toHaveAttribute('href', '/research/agentic-rl-744b/');
+});
+
 test('project page without a figure or links shows no empty parts', async ({ page }) => {
   await page.goto('/research/self-evolving-agents/');
   await expect(page.locator('figure')).toHaveCount(0);

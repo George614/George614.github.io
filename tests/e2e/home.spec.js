@@ -272,8 +272,9 @@ test('recent news', async ({ page }) => {
   await page.goto('/');
   const items = page.locator('section#news li');
   await expect(items).toHaveCount(4);
-  await expect(items.locator('time')).toHaveText(['Aug 2026', 'Feb 2025', 'Jan 2025', 'Dec 2024']);
-  await expect(items.first().getByRole('link')).toHaveAttribute('href', '/research/palmyra-x6/');
+  await expect(items.locator('time')).toHaveText(['Dec 2026', 'Aug 2026', 'Feb 2025', 'Jan 2025']);
+  await expect(items.first()).toHaveText(/Denoising Blocks, Not Tokens.*has been accepted at ICLR 2027\./);
+  await expect(items.first().getByRole('link')).toHaveAttribute('href', '/research/branching-latent-diffusion/');
 });
 
 test('outside work shows five photographs, each linking to its album', async ({ page }) => {

@@ -22,12 +22,14 @@ test('filtering updates the list and the address without a reload', async ({ pag
 
   const visible = page.locator('main li[data-sort]:visible');
   await expect(visible).toHaveCount(2);
-  for (const row of await visible.all()) {
-    await expect(row).toHaveAttribute('data-under-review', '');
-    await expect(row.locator('h3')).not.toBeEmpty();
-    await expect(row.locator('.label')).toContainText(/ICLR 2027|ACL ARR October 2026/);
-    await expect(row.locator('a')).toHaveCount(0);
-  }
+  const [accepted, underReview] = await visible.all();
+  await expect(accepted).not.toHaveAttribute('data-under-review');
+  await expect(accepted.locator('a')).toHaveAttribute('href', '/research/branching-latent-diffusion/');
+  await expect(accepted.locator('.label')).toHaveText('ICLR 2027');
+  await expect(underReview).toHaveAttribute('data-under-review', '');
+  await expect(underReview.locator('h3')).toHaveText(/^When Are Errors Evidence\?/);
+  await expect(underReview.locator('.label')).toHaveText('Under review at ACL ARR October 2026');
+  await expect(underReview.locator('a')).toHaveCount(0);
   await expect(filter(page).getByRole('link', { name: 'Diffusion language models' })).toHaveAttribute('aria-current', 'true');
 
   await page.goBack();

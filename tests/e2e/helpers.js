@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 /** Every page that the shared checks visit. Later tasks append to this list. */
 export const PAGES = [
   '/', '/research/', '/publications/', '/software/', '/cv/', '/photography/',
+  '/research/branching-latent-diffusion/',
   '/research/agentic-rl-744b/',
   '/research/palmyra-x6/',
   '/research/self-evolving-agents/',

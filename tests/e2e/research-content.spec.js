@@ -3,8 +3,8 @@ import { PAGES } from './helpers.js';
 
 test('the list holds every entry', async ({ page }) => {
   await page.goto('/research/');
-  await expect(page.locator('main li[data-sort]:not([data-under-review])')).toHaveCount(9);
-  await expect(page.locator('main li[data-under-review]')).toHaveCount(2);
+  await expect(page.locator('main li[data-sort]:not([data-under-review])')).toHaveCount(10);
+  await expect(page.locator('main li[data-under-review]')).toHaveCount(1);
   await expect(page.locator('#software')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Meow Translator');
 });
@@ -26,7 +26,7 @@ test('the software page lists the apps and tools in order, each opening its own 
 test('every row opens a project page and every project page is checked', async ({ page, request }) => {
   await page.goto('/research/');
   const hrefs = await page.locator('main a.entry-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  expect(hrefs).toHaveLength(9);
+  expect(hrefs).toHaveLength(10);
   for (const href of hrefs) {
     expect((await request.get(href)).status(), href).toBe(200);
     expect(PAGES, `${href} is in PAGES`).toContain(href);
